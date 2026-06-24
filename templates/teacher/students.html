@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .bg-orange { background-color: #fd7e14 !important; color: white; }
+</style>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Students</h4>
+    <a href="{{ url_for('teacher.add_student') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Add Student
+    </a>
+</div>
+
+<div class="card mb-4 p-4">
+    <form method="GET">
+        <div class="row align-items-end g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Filter by Class</label>
+                <select name="class_name" class="form-select">
+                    <option value="">-- All Classes --</option>
+                    {% for class in classes %}
+                    <option value="{{ class }}" {% if selected_class == class %}selected{% endif %}>
+                        {{ class }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
+            </div>
+            {% if selected_class %}
+            <div class="col-md-2">
+                <a href="{{ url_for('teacher.students') }}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-x"></i> Clear
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% if students %}
+<div class="card">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3">
+            <i class="bi bi-people me-2"></i>
+            {% if selected_class %}
+                Students in Class: <span class="text-primary">{{ selected_class }}</span>
+            {% else %}
+                All Students
+            {% endif %}
+        </h6>
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Class</th>
+                    <th>Latest Grade</th>
+                    <th>Risk Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                {% set latest = student.predictions | selectattr('teacher_id', 'equalto', current_user.id) | sort(attribute='predicted_at', reverse=True) | first %}
+                <tr>
+                    <td>{{ student.student_id }}</td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.class_name }}</td>
+                    <td>
+                        {% if latest %}
+                            <span class="badge
+                                {% if latest.predicted_grade == 'A' %}bg-success
+                                {% elif latest.predicted_grade == 'B' %}bg-primary
+                                {% elif latest.predicted_grade == 'C' %}bg-warning text-dark
+                                {% else %}bg-danger{% endif %}">
+                                {{ latest.predicted_grade }}
+                            </span>
+                        {% else %}
+                            <span class="text-muted small">No prediction</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if latest %}
+                            <span class="badge {% if latest.risk_status == 'Safe' %}bg-success{% elif latest.risk_status == 'At Risk' %}bg-warning text-dark{% elif latest.risk_status == 'High Risk' %}bg-orange{% else %}bg-danger{% endif %}">
+                                {{ latest.risk_status }}
+                            </span>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('teacher.student_detail', id=student.id) }}"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                        <a href="{{ url_for('teacher.edit_student', id=student.id) }}"
+                           class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        <a href="{{ url_for('teacher.delete_student', id=student.id) }}"
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('Delete this student?')">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center text-muted mt-5">
+    <i class="bi bi-people fs-1"></i>
+    <p class="mt-2">No students found. Click Add Student to get started.</p>
+</div>
+{% endif %}
+{% endblock %}

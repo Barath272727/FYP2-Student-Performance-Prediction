@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .alert-orange { background-color: #ffe5cc; border-color: #fd7e14; color: #7d3a00; }
+    .bg-orange { background-color: #fd7e14 !important; color: white; }
+</style>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Student Detail</h4>
+    <a href="{{ url_for('teacher.students') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card p-4">
+            <div class="text-center mb-3">
+                <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex p-3 mb-2">
+                    <i class="bi bi-person-fill fs-2 text-primary"></i>
+                </div>
+                <h5 class="fw-bold mb-0">{{ student.full_name }}</h5>
+                <span class="text-muted small">{{ student.student_id }}</span>
+            </div>
+            <hr>
+            <div class="mb-2">
+                <span class="text-muted small">Class</span>
+                <div class="fw-semibold">{{ student.class_name }}</div>
+            </div>
+
+            {% if predictions %}
+            {% set latest = predictions[0] %}
+            <div class="mb-2">
+                <span class="text-muted small">Previous Scores</span>
+                <div class="fw-semibold">{{ latest.previous_scores }}</div>
+            </div>
+            <div class="mb-2">
+                <span class="text-muted small">Hours Studied (per week)</span>
+                <div class="fw-semibold">{{ latest.hours_studied }}</div>
+            </div>
+            <div class="mb-2">
+                <span class="text-muted small">Attendance</span>
+                <div class="fw-semibold">{{ latest.attendance }}%</div>
+            </div>
+            <div class="mb-2">
+                <span class="text-muted small">Motivation Level</span>
+                <div class="fw-semibold">
+                    {% if latest.motivation_level == 0 %}Low
+                    {% elif latest.motivation_level == 1 %}Medium
+                    {% else %}High{% endif %}
+                </div>
+            </div>
+            <div class="mb-2">
+                <span class="text-muted small">Tutoring Sessions (per month)</span>
+                <div class="fw-semibold">{{ latest.tutoring_sessions }}</div>
+            </div>
+            <div class="mb-3">
+                <span class="text-muted small">Access to Resources</span>
+                <div class="fw-semibold">
+                    {% if latest.access_to_resources == 0 %}Low
+                    {% elif latest.access_to_resources == 1 %}Medium
+                    {% else %}High{% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="text-muted small mt-2">
+                No academic data yet. Run a prediction to add data.
+            </div>
+            {% endif %}
+
+            <hr>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('teacher.predict', id=student.id) }}"
+                   class="btn btn-primary btn-sm">
+                    <i class="bi bi-lightning"></i> Run Prediction
+                </a>
+                <a href="{{ url_for('teacher.edit_student', id=student.id) }}"
+                   class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-pencil"></i> Edit Student
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+
+        {% if predictions %}
+        {% set latest = predictions[0] %}
+
+        <!-- Visualisation Section -->
+        <div class="card p-4 mb-4">
+            <h6 class="fw-bold mb-4">
+                <i class="bi bi-bar-chart-line me-2"></i>Performance Overview
+                <span class="badge bg-secondary ms-2">{{ current_user.subject or 'General' }}</span>
+            </h6>
+            <div class="row g-4">
+
+                <!-- Donut Chart — Attendance -->
+                <div class="col-md-4 text-center">
+                    <p class="fw-semibold small mb-2">Attendance Rate</p>
+                    <canvas id="attendanceChart" width="160" height="160"></canvas>
+                </div>
+
+                <!-- Horizontal Bar — Hours Studied -->
+                <div class="col-md-4 text-center">
+                    <p class="fw-semibold small mb-2">Hours Studied (per week)</p>
+                    <canvas id="hoursChart" width="160" height="160"></canvas>
+                    <div class="mt-2 small text-muted">Max: 44 hrs</div>
+                </div>
+
+                <!-- Grouped Bar — Score Progress -->
+                <div class="col-md-4 text-center">
+                    <p class="fw-semibold small mb-2">Score Progress</p>
+                    <canvas id="scoreChart" width="160" height="160"></canvas>
+                    <div class="mt-2 small text-muted">Previous vs Predicted</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Prediction History -->
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-graph-up me-2"></i>Prediction History
+                <span class="badge bg-secondary ms-2">{{ current_user.subject or 'General' }}</span>
+            </h6>
+
+            <div class="alert {% if latest.risk_status == 'Safe' %}alert-success{% elif latest.risk_status == 'At Risk' %}alert-warning{% elif latest.risk_status == 'High Risk' %}alert-orange{% else %}alert-danger{% endif %} mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold fs-5">Latest Prediction</div>
+                        <div class="small">{{ latest.predicted_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+                    </div>
+                    <span class="badge grade-badge fs-4
+                        {% if latest.predicted_grade == 'A' %}bg-success
+                        {% elif latest.predicted_grade == 'B' %}bg-primary
+                        {% elif latest.predicted_grade == 'C' %}bg-warning text-dark
+                        {% else %}bg-danger{% endif %}">
+                        {{ latest.predicted_grade }}
+                    </span>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <span class="text-muted small">Predicted Score</span>
+                        <div class="fw-bold">{{ latest.predicted_score }}</div>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted small">Risk Status</span>
+                        <div class="fw-bold">{{ latest.risk_status }}</div>
+                    </div>
+                </div>
+                {% if latest.insight %}
+                <hr>
+                <div class="small"><i class="bi bi-lightbulb me-1"></i>{{ latest.insight }}</div>
+                {% endif %}
+            </div>
+
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Score</th>
+                        <th>Grade</th>
+                        <th>Risk</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in predictions %}
+                    <tr>
+                        <td class="small">{{ pred.predicted_at.strftime('%d %b %Y') }}</td>
+                        <td>{{ pred.predicted_score }}</td>
+                        <td>
+                            <span class="badge
+                                {% if pred.predicted_grade == 'A' %}bg-success
+                                {% elif pred.predicted_grade == 'B' %}bg-primary
+                                {% elif pred.predicted_grade == 'C' %}bg-warning text-dark
+                                {% else %}bg-danger{% endif %}">
+                                {{ pred.predicted_grade }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if pred.risk_status == 'Safe' %}bg-success{% elif pred.risk_status == 'At Risk' %}bg-warning text-dark{% elif pred.risk_status == 'High Risk' %}bg-orange{% else %}bg-danger{% endif %}">
+                                {{ pred.risk_status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('teacher.delete_prediction', id=pred.id) }}"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Delete this prediction?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="card p-4 text-center text-muted">
+            <i class="bi bi-graph-up fs-1"></i>
+            <p class="mt-2">No predictions yet. Click Run Prediction to generate one.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if predictions %}
+{% set latest = predictions[0] %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+    // ── Attendance Donut Chart ─────────────────────────────
+    const attendance = {{ latest.attendance }};
+    const absent     = 100 - attendance;
+    const attColor   = attendance >= 90 ? '#198754' : attendance >= 75 ? '#ffc107' : '#dc3545';
+
+    new Chart(document.getElementById('attendanceChart'), {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [attendance, absent],
+                backgroundColor: [attColor, '#e9ecef'],
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            cutout: '75%',
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false },
+            },
+            animation: { animateRotate: true }
+        },
+        plugins: [{
+            id: 'centerText',
+            beforeDraw(chart) {
+                const { ctx, chartArea: { top, bottom, left, right } } = chart;
+                ctx.save();
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillStyle = attColor;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(attendance + '%', (left + right) / 2, (top + bottom) / 2);
+                ctx.restore();
+            }
+        }]
+    });
+
+    // ── Hours Studied Horizontal Bar ──────────────────────
+    const hours    = {{ latest.hours_studied }};
+    const maxHours = 44;
+    const hrsColor = hours >= 20 ? '#198754' : hours >= 10 ? '#ffc107' : '#dc3545';
+
+    new Chart(document.getElementById('hoursChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Hours / Week'],
+            datasets: [
+                {
+                    label: 'Hours Studied',
+                    data: [hours],
+                    backgroundColor: hrsColor,
+                    borderRadius: 6,
+                },
+                {
+                    label: 'Remaining',
+                    data: [maxHours - hours],
+                    backgroundColor: '#e9ecef',
+                    borderRadius: 6,
+                }
+            ]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: {
+                x: { stacked: true, max: maxHours, display: false },
+                y: { stacked: true, display: false }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ctx.datasetIndex === 0 ? hours + ' hrs' : ''
+                    }
+                }
+            }
+        }
+    });
+
+    // ── Score Progress Grouped Bar ────────────────────────
+    const prevScore = {{ latest.previous_scores }};
+    const predScore = {{ latest.predicted_score }};
+
+    new Chart(document.getElementById('scoreChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Previous', 'Predicted'],
+            datasets: [{
+                data: [prevScore, predScore],
+                backgroundColor: ['#6c757d', '#0d6efd'],
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    ticks: { stepSize: 20 }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ctx.raw + ' pts'
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

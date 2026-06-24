@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Run Prediction — {{ student.full_name }}</h4>
+    <a href="{{ url_for('teacher.student_detail', id=student.id) }}"
+       class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="card p-4" style="max-width: 620px;">
+    <p class="text-muted mb-1">
+        Subject: <strong>{{ current_user.subject or 'General' }}</strong>
+    </p>
+    <p class="text-muted small mb-4">
+        {% if last_pred %}
+            Values pre-filled from your last prediction on
+            {{ last_pred.predicted_at.strftime('%d %b %Y') }}.
+            Adjust if needed before running.
+        {% else %}
+            No previous prediction found. Please fill in the values for this subject.
+        {% endif %}
+    </p>
+
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Previous Scores</label>
+            <input type="number" name="previous_scores" class="form-control"
+                   value="{{ last_pred.previous_scores if last_pred else '' }}"
+                   placeholder="38 - 100" min="38" max="100" step="0.1" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Hours Studied (per week)</label>
+            <input type="number" name="hours_studied" class="form-control"
+                   value="{{ last_pred.hours_studied if last_pred else '' }}"
+                   placeholder="1 - 44" min="1" max="44" step="0.1" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Attendance (%)</label>
+            <input type="number" name="attendance" class="form-control"
+                   value="{{ last_pred.attendance if last_pred else '' }}"
+                   placeholder="50 - 100" min="50" max="100" step="0.1" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Motivation Level</label>
+            <select name="motivation_level" class="form-select" required>
+                <option value="">-- Select --</option>
+                <option value="0" {% if last_pred and last_pred.motivation_level == 0 %}selected{% endif %}>Low</option>
+                <option value="1" {% if last_pred and last_pred.motivation_level == 1 %}selected{% endif %}>Medium</option>
+                <option value="2" {% if last_pred and last_pred.motivation_level == 2 %}selected{% endif %}>High</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Tutoring Sessions (per month)</label>
+            <input type="number" name="tutoring_sessions" class="form-control"
+                   value="{{ last_pred.tutoring_sessions if last_pred else '' }}"
+                   placeholder="0 - 8" min="0" max="8" required>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Access to Resources</label>
+            <select name="access_to_resources" class="form-select" required>
+                <option value="">-- Select --</option>
+                <option value="0" {% if last_pred and last_pred.access_to_resources == 0 %}selected{% endif %}>Low</option>
+                <option value="1" {% if last_pred and last_pred.access_to_resources == 1 %}selected{% endif %}>Medium</option>
+                <option value="2" {% if last_pred and last_pred.access_to_resources == 2 %}selected{% endif %}>High</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+            <i class="bi bi-lightning"></i> Run Prediction
+        </button>
+    </form>
+</div>
+{% endblock %}

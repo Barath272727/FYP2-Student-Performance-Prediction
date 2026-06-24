@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Edit Student</h4>
+    <a href="{{ url_for('teacher.students') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="card p-4" style="max-width: 600px;">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control"
+                   value="{{ student.full_name }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Student ID</label>
+            <input type="text" class="form-control"
+                   value="{{ student.student_id }}" disabled>
+            <div class="form-text">Student ID cannot be changed.</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Class</label>
+            <input type="text" name="class_name" class="form-control"
+                   value="{{ student.class_name }}" required>
+        </div>
+
+        <hr class="my-4">
+        <h6 class="fw-bold mb-3">Parent Assignment</h6>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Assign Parent (Optional)</label>
+            <select name="parent_id" class="form-select">
+                <option value="">-- No Parent Assigned --</option>
+                {% for parent in parents %}
+                <option value="{{ parent.id }}"
+                    {% if student.parent_id == parent.id %}selected{% endif %}>
+                    {{ parent.full_name }} ({{ parent.username }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+            <i class="bi bi-save"></i> Save Changes
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{
+  "model_type": "GradientBoostingRegressor",
+  "features": [
+    "Previous_Scores",
+    "Hours_Studied",
+    "Attendance",
+    "Motivation_Level",
+    "Tutoring_Sessions",
+    "Access_to_Resources"
+  ],
+  "target": "Final_Exam_Score",
+  "best_params": {
+    "learning_rate": 0.05,
+    "max_depth": 3,
+    "min_samples_split": 2,
+    "n_estimators": 300,
+    "subsample": 0.8
+  },
+  "metrics": {
+    "mae": 3.382,
+    "rmse": 4.2734,
+    "r2": 0.8379,
+    "grade_accuracy": 0.8343,
+    "cv_r2_mean": 0.8298,
+    "cv_r2_std": 0.0077
+  },
+  "grade_boundaries": {
+    "A": "80 and above",
+    "B": "60 to 79",
+    "C": "40 to 59",
+    "D": "20 to 39",
+    "E": "below 20"
+  },
+  "ordinal_encoding": {
+    "Low": 0,
+    "Medium": 1,
+    "High": 2
+  },
+  "training_rows": 5429,
+  "test_rows": 1358
+}

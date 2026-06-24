@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .bg-orange { background-color: #fd7e14 !important; color: white; }
+    .text-orange { color: #fd7e14 !important; }
+</style>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">{{ student.full_name }}'s Report</h4>
+    <a href="{{ url_for('parent.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="card p-4">
+            <div class="text-center mb-3">
+                <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex p-3 mb-2">
+                    <i class="bi bi-person-fill fs-2 text-primary"></i>
+                </div>
+                <h5 class="fw-bold mb-0">{{ student.full_name }}</h5>
+                <span class="text-muted small">{{ student.student_id }}</span>
+            </div>
+            <hr>
+            <div class="mb-2">
+                <span class="text-muted small">Class</span>
+                <div class="fw-semibold">{{ student.class_name }}</div>
+            </div>
+        </div>
+
+        <div class="card p-4 mt-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Grading Reference</h6>
+            <table class="table table-sm align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Grade</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><span class="badge bg-success">A</span></td><td>80–100</td><td><span class="text-success fw-semibold">Pass</span></td></tr>
+                    <tr><td><span class="badge bg-primary">B</span></td><td>60–79</td><td><span class="text-success fw-semibold">Pass</span></td></tr>
+                    <tr><td><span class="badge bg-warning text-dark">C</span></td><td>40–59</td><td><span class="text-warning fw-semibold">At Risk</span></td></tr>
+                    <tr><td><span class="badge bg-orange">D</span></td><td>20–39</td><td><span class="text-orange fw-semibold">High Risk</span></td></tr>
+                    <tr><td><span class="badge bg-danger">E</span></td><td>1–19</td><td><span class="text-danger fw-semibold">Critical</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        {% if subject_sections %}
+        <p class="text-muted mb-3">Select a subject to view the prediction details.</p>
+        <div class="row g-3">
+            {% for section in subject_sections %}
+            <div class="col-md-6">
+                <a href="{{ url_for('parent.child_subject', id=student.id, subject=section.subject) }}"
+                   class="text-decoration-none">
+                    <div class="card p-4 h-100 border-0 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-secondary fs-6">{{ section.subject }}</span>
+                            <span class="badge fs-5
+                                {% if section.prediction.predicted_grade == 'A' %}bg-success
+                                {% elif section.prediction.predicted_grade == 'B' %}bg-primary
+                                {% elif section.prediction.predicted_grade == 'C' %}bg-warning text-dark
+                                {% else %}bg-danger{% endif %}">
+                                Grade {{ section.prediction.predicted_grade }}
+                            </span>
+                        </div>
+                        <div class="text-muted small mb-1">Teacher: {{ section.teacher_name }}</div>
+                        <div class="text-muted small mb-2">
+                            Score: <strong>{{ section.prediction.predicted_score }}</strong>
+                        </div>
+                        <span class="badge {% if section.prediction.risk_status == 'Safe' %}bg-success{% elif section.prediction.risk_status == 'At Risk' %}bg-warning text-dark{% elif section.prediction.risk_status == 'High Risk' %}bg-orange{% else %}bg-danger{% endif %}">
+                            {{ section.prediction.risk_status }}
+                        </span>
+                        <div class="text-end mt-3">
+                            <span class="text-primary small">View Details →</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card p-4 text-center text-muted">
+            <i class="bi bi-graph-up fs-1"></i>
+            <p class="mt-2">No predictions available yet. Please check back later.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

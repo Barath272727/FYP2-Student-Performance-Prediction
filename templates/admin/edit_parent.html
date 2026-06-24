@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Edit Parent</h4>
+    <a href="{{ url_for('admin.manage_parents') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="card p-4" style="max-width: 500px;">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control"
+                   value="{{ parent.full_name }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Username</label>
+            <input type="text" class="form-control"
+                   value="{{ parent.username }}" disabled>
+            <div class="form-text">Username cannot be changed.</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">New Password</label>
+            <input type="password" name="password" class="form-control"
+                   placeholder="Leave blank to keep current password">
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Status</label>
+            <select name="is_active" class="form-select">
+                <option value="true"  {% if parent.is_active %}selected{% endif %}>Active</option>
+                <option value="false" {% if not parent.is_active %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+            <i class="bi bi-save"></i> Save Changes
+        </button>
+    </form>
+</div>
+{% endblock %}

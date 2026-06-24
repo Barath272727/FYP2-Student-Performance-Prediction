@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Add Teacher</h4>
+    <a href="{{ url_for('admin.manage_teachers') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="card p-4" style="max-width: 500px;">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control"
+                   placeholder="Enter full name" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Username</label>
+            <input type="text" name="username" class="form-control"
+                   placeholder="Enter username" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control"
+                   placeholder="Enter password" required>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Subject</label>
+            <select name="subject" class="form-select" required>
+                <option value="">-- Select Subject --</option>
+                {% for subject in subjects %}
+                <option value="{{ subject }}">{{ subject }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+            <i class="bi bi-person-plus"></i> Create Teacher Account
+        </button>
+    </form>
+</div>
+{% endblock %}
